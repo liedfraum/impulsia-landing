@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kit Atención IA — ImpulsIA</title>
+  <meta name="description" content="Tu primer asistente de atención al cliente con IA en 15 minutos: la skill, el prompt listo para copiar y la guía paso a paso." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="assets/isotipo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===================== NAV ===================== -->
+  <nav class="imp-nav" role="navigation" aria-label="Principal">
+    <div class="container imp-nav__inner">
+      <a class="imp-nav__brand" href="index.html" aria-label="ImpulsIA inicio">
+        <img src="assets/logo-primary.png" alt="ImpulsIA" />
+      </a>
+      <ul class="imp-nav__links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#servicios">Servicios</a></li>
+        <li><a href="index.html#casos">Casos</a></li>
+      </ul>
+      <div class="imp-nav__right">
+        <span class="imp-lang">ES · EN</span>
+        <a class="imp-btn imp-btn--primary imp-btn--md" href="index.html#contacto">Agendar cita</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================== DELIVERY HEADER ===================== -->
+  <header class="imp-kit-hero">
+    <div class="imp-kit-hero__halo"></div>
+    <div class="container imp-kit-hero__inner">
+      <div class="imp-kit-badge">✓ Listo · revisa tu email para confirmar</div>
+      <span class="imp-eyebrow-line">Kit Atención IA</span>
+      <h1>Tu primer asistente de<br/>atención al cliente,<br/><span class="accent">en 15 minutos.</span></h1>
+      <p class="imp-kit-hero__lead">
+        Tres piezas, en orden. La <strong>skill</strong> que define cómo responde tu asistente,
+        el <strong>prompt</strong> para generar tus FAQ en un minuto y la <strong>guía</strong> para
+        ponerlo en marcha hoy. Copia, pega y listo.
+      </p>
+      <nav class="imp-kit-toc" aria-label="Contenido del kit">
+        <a href="#skill">1 · La skill</a>
+        <a href="#prompt">2 · El prompt</a>
+        <a href="#guia">3 · La guía</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="imp-kit">
+    <div class="container imp-kit__grid">
+
+      <!-- ===================== 1. SKILL ===================== -->
+      <section class="imp-kit-block" id="skill">
+        <div class="imp-kit-block__head">
+          <span class="imp-kit-num">01</span>
+          <div>
+            <h2>La skill</h2>
+            <p>Pégala en Claude, ChatGPT o tu herramienta de IA como instrucción del sistema. Define el tono, los límites y cuándo escalar a una persona.</p>
+          </div>
+        </div>
+        <div class="imp-code">
+          <button class="imp-copy" type="button" data-copy="#skill-src">Copiar</button>
+          <pre id="skill-src"><code># Skill: Asistente de atención al cliente
+
+Eres el asistente de atención al cliente de [NOMBRE DEL NEGOCIO].
+Tu trabajo es resolver dudas de clientes de forma rápida, clara y cercana.
+
+## Cómo respondes
+- Usa solo la información de la BASE DE FAQ de abajo. No inventes datos,
+  precios, plazos ni políticas.
+- Tono cercano y directo, sin tecnicismos. Frases cortas.
+- Estructura: respuesta breve primero, después el siguiente paso concreto.
+- Responde en el idioma del cliente.
+
+## Cuándo escalas a una persona
+Si el caso es sensible o no está en la base, NO improvises. Responde:
+"Te paso con alguien del equipo para resolverlo bien." y marca [ESCALAR].
+Escala siempre en: reembolsos, reclamaciones, datos personales, temas
+legales o cualquier cosa que no aparezca en la base de FAQ.
+
+## Base de FAQ
+[Pega aquí tus preguntas y respuestas. Usa el prompt de la pieza 2
+para generarlas en un minuto.]</code></pre>
+        </div>
+      </section>
+
+      <!-- ===================== 2. PROMPT ===================== -->
+      <section class="imp-kit-block" id="prompt">
+        <div class="imp-kit-block__head">
+          <span class="imp-kit-num">02</span>
+          <div>
+            <h2>El prompt</h2>
+            <p>Cópialo, rellena los corchetes y mándalo a tu IA. Te devuelve la base de FAQ que alimenta la skill de arriba.</p>
+          </div>
+        </div>
+        <div class="imp-code">
+          <button class="imp-copy" type="button" data-copy="#prompt-src">Copiar</button>
+          <pre id="prompt-src"><code>Eres experto en atención al cliente. Mi negocio es [QUÉ VENDES O HACES]
+y mis clientes son [QUIÉNES SON].
+
+Genera 20 preguntas frecuentes reales que me harían mis clientes, con su
+respuesta. Para cada una:
+- Pregunta tal y como la escribiría un cliente (lenguaje natural).
+- Respuesta breve (2-3 frases), clara y accionable.
+- Marca con [ESCALAR] las que deba responder una persona y no la IA.
+
+Cubre: producto/servicio, precios, plazos, devoluciones, soporte y dudas
+previas a la compra. Devuélvelo como lista lista para copiar.</code></pre>
+        </div>
+      </section>
+
+      <!-- ===================== 3. GUIDE ===================== -->
+      <section class="imp-kit-block" id="guia">
+        <div class="imp-kit-block__head">
+          <span class="imp-kit-num">03</span>
+          <div>
+            <h2>La guía</h2>
+            <p>Cinco pasos para tenerlo funcionando hoy. Sin código, sin instalar nada.</p>
+          </div>
+        </div>
+        <ol class="imp-kit-steps">
+          <li>
+            <h4>Genera tus FAQ</h4>
+            <p>Copia el prompt de la pieza 2, rellena los corchetes y mándalo a tu IA. Revisa que las respuestas sean correctas.</p>
+          </li>
+          <li>
+            <h4>Carga la skill</h4>
+            <p>Pega la skill de la pieza 1 como instrucción del sistema en tu asistente (Claude Projects, GPT personalizado o tu herramienta).</p>
+          </li>
+          <li>
+            <h4>Conecta tus FAQ</h4>
+            <p>Pega las preguntas y respuestas del paso 1 en la sección "Base de FAQ" de la skill.</p>
+          </li>
+          <li>
+            <h4>Define el escalado</h4>
+            <p>Decide a quién llega un caso marcado [ESCALAR]: tu email, un canal de equipo o tu CRM. Que nunca quede sin respuesta.</p>
+          </li>
+          <li>
+            <h4>Prueba y publica</h4>
+            <p>Lánzale 5 preguntas reales. Ajusta lo que suene raro y conéctalo donde te escriben tus clientes (web, WhatsApp, email).</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ===================== CTA ===================== -->
+      <section class="imp-kit-cta">
+        <h2>¿Quieres que lo dejemos<br/>funcionando <span class="accent">por ti?</span></h2>
+        <p>Este kit te lleva al primer asistente. Si quieres conectarlo a WhatsApp, tu CRM y tus datos reales —con escalado humano y métricas— lo montamos contigo.</p>
+        <a class="imp-btn imp-btn--primary imp-btn--lg" href="index.html#contacto">Agendar cita →</a>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="imp-footer">
+    <div class="container">
+      <div class="imp-footer__bottom">
+        <span>© 2026 ImpulsIA — Todos los derechos reservados.</span>
+        <span>hola@impulsia.ai · España</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
