@@ -15,6 +15,14 @@
 
   <link rel="icon" type="image/png" href="assets/isotipo.png" />
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Vercel Web Analytics (visitas/únicos). La cola va() queda lista
+       para custom events si el plan pasa a Pro; hoy los clics se cuentan
+       vía /api/track (ver main.js). -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 

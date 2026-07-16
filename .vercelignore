@@ -1,0 +1,6 @@
+# Interno — nunca servir públicamente
+CLAUDE.md
+references/
+.claude/
+.gitignore
+*.md

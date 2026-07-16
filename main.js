@@ -1,5 +1,26 @@
 /* ImpulsIA landing — interactivity (vanilla JS, no build) */
 
+/* ---- Métricas: beacon al contador propio (/api/track) ----
+   Los custom events de Vercel requieren Pro; contamos clics con
+   nuestro endpoint. sendBeacon sobrevive a la navegación (clave
+   en el submit del kit, que redirige). Falla en silencio en local. */
+function track(name) {
+  try {
+    const payload = JSON.stringify({ event: name });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
+    } else {
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    }
+    if (window.va) window.va('event', { name }); // Vercel custom events (si el plan los soporta)
+  } catch (_) { /* nunca romper la UI por métricas */ }
+}
+
 /* ---- Hero wave pattern (ported from the design's WavePattern) ---- */
 (function buildWave() {
   const svg = document.getElementById('heroWave');
@@ -29,7 +50,10 @@
   const open = () => { overlay.hidden = false; document.body.style.overflow = 'hidden'; };
   const close = () => { overlay.hidden = true; document.body.style.overflow = ''; if (ok) ok.hidden = true; if (form) form.reset(); };
 
-  document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', open));
+  document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+    track('cta_click');
+    open();
+  }));
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) close(); });
@@ -60,6 +84,7 @@
     if (!email || !email.value) return; // deja que la validación nativa actúe
     e.preventDefault();
     form.removeAttribute('target'); // JS toma el control
+    track('kit_submit');
     if (err) err.hidden = true;
     if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
     const go = () => { window.location.href = ASSET; };
