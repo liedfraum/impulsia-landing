@@ -41,9 +41,10 @@ async function fetchBreakdown(by, since, until, limit) {
 
 /* --- Adapter: clics propios (Upstash, claves diarias) --- */
 async function fetchClicks() {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
-    return { configured: false };
-  }
+  const configured =
+    (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) ||
+    (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  if (!configured) return { configured: false };
   const days = lastNDays(RANGE_DAYS);
   const keys = (name) => days.map((d) => `evt:${name}:${d}`);
   const r = await upstash([

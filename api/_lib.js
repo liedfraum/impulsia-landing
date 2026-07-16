@@ -35,10 +35,13 @@ function signSession(ttlMs = 7 * 24 * 60 * 60 * 1000) {
   return { name: COOKIE, value: `${exp}.${sig}`, maxAge: Math.floor(ttlMs / 1000) };
 }
 
-/* --- Upstash Redis (REST pipeline; sin dependencias npm) --- */
+/* --- Upstash Redis (REST pipeline; sin dependencias npm) ---
+   El marketplace de Vercel nombra las env vars KV_REST_API_URL/TOKEN
+   (integración Upstash for Redis vía Storage); se acepta también el
+   nombre clásico UPSTASH_REDIS_REST_URL/TOKEN por si se conecta distinto. */
 async function upstash(commands) {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) return null; // adapter no configurado
   try {
     const r = await fetch(`${url}/pipeline`, {
