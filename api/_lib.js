@@ -1,39 +1,9 @@
 /* ============================================================
    ImpulsIA — helpers compartidos del data layer (privado: el
    prefijo "_" evita que Vercel lo exponga como función).
-   Sesión firmada (compartida con /api/login del gate) +
-   clientes mínimos de Upstash Redis y Vercel Web Analytics API.
+   Clientes mínimos de Upstash Redis y Vercel Web Analytics API.
+   Panel público: sin sesión ni candado.
    ============================================================ */
-const crypto = require('crypto');
-
-const COOKIE = 'dash_session';
-
-/* --- Sesión: cookie `dash_session=<expiraMs>.<hmac>` --- */
-function verifySession(req) {
-  const secret = process.env.DASHBOARD_SECRET;
-  if (!secret) return false; // sin secreto configurado → nadie entra
-  const raw = (req.headers.cookie || '')
-    .split(/;\s*/)
-    .find((c) => c.startsWith(COOKIE + '='));
-  if (!raw) return false;
-  const [exp, sig] = decodeURIComponent(raw.slice(COOKIE.length + 1)).split('.');
-  if (!exp || !sig || !/^\d+$/.test(exp) || Number(exp) < Date.now()) return false;
-  const expected = crypto.createHmac('sha256', secret).update(exp).digest('hex');
-  try {
-    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
-  } catch {
-    return false;
-  }
-}
-
-/* Usada por /api/login (skill deploy-gated-site) para emitir la cookie. */
-function signSession(ttlMs = 7 * 24 * 60 * 60 * 1000) {
-  const secret = process.env.DASHBOARD_SECRET;
-  if (!secret) return null;
-  const exp = String(Date.now() + ttlMs);
-  const sig = crypto.createHmac('sha256', secret).update(exp).digest('hex');
-  return { name: COOKIE, value: `${exp}.${sig}`, maxAge: Math.floor(ttlMs / 1000) };
-}
 
 /* --- Upstash Redis (REST pipeline; sin dependencias npm) ---
    El marketplace de Vercel nombra las env vars KV_REST_API_URL/TOKEN
@@ -77,4 +47,4 @@ async function vercelQuery(endpoint, params) {
   }
 }
 
-module.exports = { COOKIE, verifySession, signSession, upstash, vercelQuery };
+module.exports = { upstash, vercelQuery };

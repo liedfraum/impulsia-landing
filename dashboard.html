@@ -106,8 +106,6 @@
       </a>
       <div class="dash-nav__right">
         <span class="dash-stamp" id="stamp">Actualizado —</span>
-        <button class="imp-btn imp-btn--secondary imp-btn--sm" id="logout" type="button"
-          style="color:#fff; border-color:var(--imp-ink-600);">Cerrar sesión</button>
       </div>
     </nav>
   </div>
@@ -241,7 +239,6 @@ async function load() {
   let d = null;
   try {
     const r = await fetch('/api/metrics', { credentials: 'same-origin' });
-    if (r.status === 401) { location = '/login'; return; }
     if (r.ok) d = await r.json();
   } catch { /* sin endpoint todavía: estado honesto abajo */ }
 
@@ -271,11 +268,6 @@ async function load() {
       t.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   }
 }
-
-document.getElementById('logout').addEventListener('click', async () => {
-  try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
-  location = '/login';
-});
 
 load();
 </script>

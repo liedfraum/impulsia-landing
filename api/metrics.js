@@ -10,10 +10,10 @@
    - Upstash Redis (contador propio vía /api/track) → clics CTA
      y envíos del kit → tasa de clics.
 
-   Env: VERCEL_TOKEN (+ opcional VERCEL_PROJECT_ID/VERCEL_TEAM_ID),
-   UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, DASHBOARD_SECRET.
+   Panel público, sin autenticación. Env: VERCEL_TOKEN (+ opcional
+   VERCEL_PROJECT_ID/VERCEL_TEAM_ID), KV_REST_API_URL, KV_REST_API_TOKEN.
    ============================================================ */
-const { verifySession, upstash, vercelQuery } = require('./_lib.js');
+const { upstash, vercelQuery } = require('./_lib.js');
 
 const RANGE_DAYS = 30;
 
@@ -62,7 +62,6 @@ const src = (ok, liveNote, pendingNote) =>
 
 module.exports = async (req, res) => {
   res.setHeader('cache-control', 'no-store');
-  if (!verifySession(req)) return res.status(401).json({ error: 'unauthorized' });
 
   const since = isoDay(new Date(Date.now() - RANGE_DAYS * 864e5));
   const until = isoDay(new Date(Date.now() + 864e5)); // mañana: incluye el día en curso
