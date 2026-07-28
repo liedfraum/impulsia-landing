@@ -211,6 +211,7 @@ img { max-width:100%; display:block; }
 .imp-modal__close { background:none; border:none; cursor:pointer; color:var(--fg-3); font-size:22px; line-height:1;
   position:absolute; top:20px; right:24px; }
 .imp-modal__ok { color:var(--success); font-weight:600; font-size:14px; }
+.imp-modal__err { color:var(--accent); font-weight:600; font-size:14px; }
 
 /* ============================================================ LEAD MAGNET */
 .imp-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;

@@ -44,15 +44,21 @@ If nothing matches, help directly, then note what you did.
   - Deploy: **git push a `main`** (GitHub liedfraum/impulsia-landing →
     Vercel auto-deploy). NO usar `vercel --prod` desde carpetas — shipea
     estado local. Vercel account `liedfraum-7389`, project `impulsia-landing`.
-  - OPEN TODOs: (1) lead form (modal cita) is a no-op — wire a real endpoint
-    at `main.js` form handler. (2) Hero metrics + Casos numbers are design
-    placeholders — swap for real.
+  - Lead form (modal cita): conectado a `/api/lead` → Upstash. Anti-spam
+    5 envíos/min por IP. El visitante no recibe nada; el lead es interno.
+  - OPEN TODOs: (1) Hero metrics + Casos numbers are design placeholders —
+    swap for real. (2) Aviso a Frank cuando entra un lead (WhatsApp/email) —
+    hoy hay que mirar el panel.
 - **Dashboard de métricas** — live: https://impulsia-landing.vercel.app/dashboard
   - Gate server-side: Edge Middleware + cookie HMAC (`dash_session`).
     Login en `/login`; envs `DASHBOARD_PASSWORD_HASH` + `DASHBOARD_SECRET`.
   - Data layer: `/api/metrics` (adapters Vercel Web Analytics + Upstash),
     `/api/track` (contador clics: cta_click/kit_submit). `cleanUrls` activo;
     `.vercelignore` excluye CLAUDE.md/references.
+  - Sección **Leads**: `/api/leads` lista `leads:list` de Upstash. El panel es
+    público, así que ESE endpoint exige la clave de `LEADS_KEY` en la cabecera
+    `x-leads-key` (sin la env var devuelve 503, nunca filtra). La clave vive en
+    sessionStorage del navegador.
   - PENDING (Frank, en su cuenta): activar Web Analytics en el proyecto,
     crear token → `vercel env add VERCEL_TOKEN production --value ...`,
     crear Upstash Redis (marketplace) conectada al proyecto. Cada cambio

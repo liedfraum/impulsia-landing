@@ -88,6 +88,35 @@
     .dash-row .val.muted { color:var(--imp-ink-500); }
     .dash-row .share { font-family:var(--font-mono); font-size:11px; color:var(--imp-ink-400); min-width:44px; text-align:right; }
 
+    /* leads: candado + fichas. El panel es público, los leads no. */
+    .dash-count { font-family:var(--font-mono); font-size:14px; font-weight:600;
+      color:var(--imp-ink-400); letter-spacing:0.04em; margin-left:6px; }
+    .dash-lock { max-width:560px; }
+    .dash-lock p { font-size:14px; color:var(--imp-ink-300); margin:0 0 18px; max-width:58ch; }
+    .dash-lock__row { display:flex; gap:10px; flex-wrap:wrap; }
+    .dash-lock input { flex:1 1 220px; font-family:inherit; font-size:14px; color:#fff;
+      background:transparent; border:1px solid var(--imp-ink-600);
+      border-radius:var(--radius-pill); padding:9px 18px; }
+    .dash-lock input::placeholder { color:var(--imp-ink-500); }
+    .dash-lock input:focus { outline:none; border-color:var(--accent);
+      box-shadow:0 0 0 4px rgba(255,85,0,0.18); }
+    .dash-lock__msg { font-size:13px; font-weight:600; color:var(--accent); margin:16px 0 0; }
+
+    .dash-lead { display:grid; grid-template-columns:130px 1fr 1.3fr; gap:24px;
+      align-items:start; padding:18px 0; border-bottom:1px solid var(--line); }
+    .dash-lead:first-child { border-top:1px solid var(--line); }
+    .dash-lead .when { font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em;
+      text-transform:uppercase; color:var(--fg-3); padding-top:3px; }
+    .dash-lead .nm { font-size:15px; font-weight:700; color:#fff; }
+    .dash-lead .mail { display:inline-block; margin-top:5px; font-size:13px;
+      color:var(--imp-ink-300); text-decoration:none; word-break:break-all; }
+    .dash-lead .mail:hover { color:var(--accent); }
+    .dash-lead .what { font-size:14px; line-height:1.55; color:var(--imp-ink-200); }
+    .dash-lead .what.empty { color:var(--imp-ink-500); font-style:italic; }
+    .dash-leads__empty { padding:28px 0; border-top:1px solid var(--line);
+      font-size:14px; color:var(--imp-ink-400); }
+    @media (max-width:760px) { .dash-lead { grid-template-columns:1fr; gap:8px; } }
+
     .dash-foot { padding:32px 0 48px; display:flex; justify-content:space-between; gap:16px;
       font-size:12px; color:var(--imp-ink-400); flex-wrap:wrap; }
 
@@ -165,6 +194,30 @@
           <div class="d">del total de visitas</div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===================== LEADS ===================== -->
+  <section class="dash-section">
+    <div class="container">
+      <div class="dash-shead">
+        <h2>Leads <span class="dash-count" id="leads-count"></span></h2>
+        <span class="src pending" id="src-leads"><span class="dot"></span>upstash · privado</span>
+      </div>
+
+      <form class="dash-lock" id="leads-lock">
+        <p>Cada lead lleva el nombre y el email de una persona real, y este panel es
+          público. Introduce la clave para verlos.</p>
+        <div class="dash-lock__row">
+          <label class="imp-sr-only" for="leads-key">Clave del panel</label>
+          <input type="password" id="leads-key" placeholder="Clave del panel"
+                 autocomplete="current-password" />
+          <button class="dash-refresh" type="submit">Ver leads</button>
+        </div>
+        <p class="dash-lock__msg" id="leads-msg" hidden role="alert"></p>
+      </form>
+
+      <div id="leads" hidden></div>
     </div>
   </section>
 
@@ -285,6 +338,79 @@ async function loadMetrics() {
   }
 }
 
+/* ============================================================
+   Leads — GET /api/leads con la clave en x-leads-key.
+   { total, items: [{ ts, name, email, message }] }
+   La clave vive en sessionStorage: se va al cerrar la pestaña.
+   ============================================================ */
+const LEADS_STORE = 'impulsia_leads_key';
+const lockForm = document.getElementById('leads-lock');
+const lockInput = document.getElementById('leads-key');
+const lockMsg = document.getElementById('leads-msg');
+const leadsBox = document.getElementById('leads');
+const leadsCount = document.getElementById('leads-count');
+
+const fecha = ts => {
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? '—'
+    : d.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
+const leadRow = l => `
+  <div class="dash-lead">
+    <div class="when">${esc(fecha(l.ts))}</div>
+    <div>
+      <div class="nm">${esc(l.name || '—')}</div>
+      <a class="mail" href="mailto:${esc(l.email || '')}">${esc(l.email || '—')}</a>
+    </div>
+    <div class="what ${l.message ? '' : 'empty'}">${esc(l.message || 'Sin mensaje')}</div>
+  </div>`;
+
+const lockError = t => { lockMsg.textContent = t; lockMsg.hidden = false; };
+
+async function loadLeads(key, { silencioso = false } = {}) {
+  lockMsg.hidden = true;
+  let r;
+  try {
+    r = await fetch('/api/leads?limit=100', { headers: { 'x-leads-key': key } });
+  } catch {
+    if (!silencioso) lockError('No se ha podido conectar. Inténtalo de nuevo.');
+    return false;
+  }
+
+  if (r.status === 401) {
+    sessionStorage.removeItem(LEADS_STORE);
+    if (!silencioso) lockError('Clave incorrecta.');
+    return false;
+  }
+  if (r.status === 503) {
+    const j = await r.json().catch(() => ({}));
+    lockError(j.error === 'no_configurado'
+      ? 'Falta configurar LEADS_KEY en Vercel (y redesplegar).'
+      : 'La base de datos no responde ahora mismo.');
+    return false;
+  }
+  if (!r.ok) { if (!silencioso) lockError('No se han podido cargar los leads.'); return false; }
+
+  const d = await r.json();
+  sessionStorage.setItem(LEADS_STORE, key);
+  lockForm.hidden = true;
+  leadsBox.hidden = false;
+  leadsBox.innerHTML = (d.items && d.items.length)
+    ? d.items.map(leadRow).join('')
+    : '<div class="dash-leads__empty">Todavía no hay leads. Cuando alguien envíe el formulario de «Agendar cita», aparecerá aquí.</div>';
+  leadsCount.textContent = d.total ? `· ${fmt(d.total)}` : '';
+  setSrc('src-leads', { status: 'live', note: 'upstash · en vivo' });
+  return true;
+}
+
+lockForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const key = lockInput.value.trim();
+  if (!key) return;
+  if (await loadLeads(key)) lockInput.value = '';
+});
+
 const refreshBtn = document.getElementById('refresh');
 refreshBtn.addEventListener('click', () => load());
 
@@ -292,7 +418,11 @@ async function load() {
   refreshBtn.disabled = true;
   refreshBtn.classList.add('is-loading');
   try {
-    await loadMetrics();
+    const guardada = sessionStorage.getItem(LEADS_STORE);
+    await Promise.all([
+      loadMetrics(),
+      guardada ? loadLeads(guardada, { silencioso: true }) : Promise.resolve(),
+    ]);
   } finally {
     refreshBtn.disabled = false;
     refreshBtn.classList.remove('is-loading');

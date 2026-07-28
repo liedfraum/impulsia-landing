@@ -58,15 +58,46 @@ function track(name) {
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !overlay.hidden) close(); });
 
+  /* Captura de leads: POST a /api/lead → se guarda en Upstash y sale
+     en el panel. Si el envío falla, lo decimos: es preferible que la
+     persona reintente a darle una confirmación falsa. */
   if (form) {
-    form.addEventListener('submit', e => {
+    const err = document.getElementById('demoError');
+    const btn = form.querySelector('button[type="submit"]');
+    const ERRORES = {
+      email_invalid: 'Revisa el email e inténtalo de nuevo.',
+      name_required: 'Nos falta tu nombre.',
+      too_many: 'Demasiados envíos seguidos. Espera un minuto.',
+    };
+
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      // TODO: conectar la captura de leads a un endpoint real.
-      // Opciones: Formspree (fetch POST a https://formspree.io/f/XXXX),
-      // ConvertKit/Kit, Mailchimp, o un endpoint propio.
-      // Por ahora es un no-op: muestra confirmación sin enviar a ningún lado.
-      if (ok) ok.hidden = false;
-      console.warn('[ImpulsIA] Formulario no conectado. Falta endpoint de captura de leads (ver TODO en main.js).');
+      if (err) err.hidden = true;
+      const original = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+
+      const data = new FormData(form);
+      try {
+        const r = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            name: data.get('name'),
+            email: data.get('email'),
+            message: data.get('message'),
+          }),
+        });
+        if (!r.ok) {
+          const j = await r.json().catch(() => ({}));
+          throw new Error(ERRORES[j.error] || 'No hemos podido enviarlo. Inténtalo en un momento.');
+        }
+        form.reset();
+        if (ok) ok.hidden = false;
+      } catch (e2) {
+        if (err) { err.textContent = e2.message; err.hidden = false; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = original; }
+      }
     });
   }
 })();
