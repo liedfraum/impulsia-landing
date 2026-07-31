@@ -102,17 +102,37 @@
       box-shadow:0 0 0 4px rgba(255,85,0,0.18); }
     .dash-lock__msg { font-size:13px; font-weight:600; color:var(--accent); margin:16px 0 0; }
 
-    .dash-lead { display:grid; grid-template-columns:130px 1fr 1.3fr; gap:24px;
-      align-items:start; padding:18px 0; border-bottom:1px solid var(--line); }
+    /* filtros por origen */
+    .dash-filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+    .dash-filter { font-family:inherit; font-size:13px; font-weight:700; color:var(--imp-ink-300);
+      background:transparent; border:1px solid var(--imp-ink-700); border-radius:var(--radius-pill);
+      padding:8px 16px; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+      transition:border-color var(--duration-fast), color var(--duration-fast); }
+    .dash-filter:hover { border-color:var(--imp-ink-500); color:#fff; }
+    .dash-filter b { font-family:var(--font-mono); font-size:11px; font-weight:600;
+      color:var(--imp-ink-500); }
+    .dash-filter.is-on { color:#fff; border-color:#fff; }
+    .dash-filter.is-on b { color:var(--imp-ink-300); }
+    .dash-filter[data-filter="kit"].is-on { color:var(--accent); border-color:var(--accent); }
+    .dash-filter[data-filter="kit"].is-on b { color:var(--accent); }
+
+    /* Una fila de kit y una de cita deben distinguirse de un vistazo, sin
+       leer: barra lateral naranja + fondo teñido para las del kit. */
+    .dash-lead { display:grid; grid-template-columns:150px 1fr 1.3fr; gap:24px;
+      align-items:start; padding:18px 0 18px 18px; border-bottom:1px solid var(--line);
+      border-left:3px solid var(--imp-ink-700); }
+    .dash-lead--kit { border-left-color:var(--accent);
+      background:linear-gradient(90deg, rgba(255,85,0,0.09), rgba(255,85,0,0) 45%); }
     .dash-lead:first-child { border-top:1px solid var(--line); }
     .dash-lead .when { font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em;
       text-transform:uppercase; color:var(--fg-3); padding-top:3px; }
     .dash-lead .tag { display:inline-block; margin-top:9px; font-family:var(--font-mono);
-      font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;
-      padding:3px 9px; border-radius:var(--radius-pill);
-      border:1px solid var(--imp-ink-600); color:var(--imp-ink-300); }
-    .dash-lead .tag--kit { border-color:rgba(255,85,0,0.45); color:var(--accent);
-      background:rgba(255,85,0,0.10); }
+      font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+      padding:4px 10px; border-radius:var(--radius-pill);
+      border:1px solid var(--imp-ink-600); color:var(--imp-ink-400); }
+    /* naranja sólido = kit; contorno apagado = cita. Peso visual distinto,
+       no solo color: se lee igual en una captura en blanco y negro. */
+    .dash-lead .tag--kit { background:var(--accent); border-color:var(--accent); color:#0D0D0D; }
     .dash-lead .nm { font-size:15px; font-weight:700; color:#fff; }
     .dash-lead .mail { display:inline-block; margin-top:5px; font-size:13px;
       color:var(--imp-ink-300); text-decoration:none; word-break:break-all; }
@@ -223,6 +243,12 @@
         </div>
         <p class="dash-lock__msg" id="leads-msg" hidden role="alert"></p>
       </form>
+
+      <div class="dash-filters" id="leads-filters" hidden>
+        <button class="dash-filter is-on" type="button" data-filter="todos">Todos <b>0</b></button>
+        <button class="dash-filter" type="button" data-filter="kit">Kit gratis <b>0</b></button>
+        <button class="dash-filter" type="button" data-filter="cita">Agendar cita <b>0</b></button>
+      </div>
 
       <div id="leads" hidden></div>
     </div>
@@ -356,6 +382,9 @@ const lockInput = document.getElementById('leads-key');
 const lockMsg = document.getElementById('leads-msg');
 const leadsBox = document.getElementById('leads');
 const leadsCount = document.getElementById('leads-count');
+const filtros = document.getElementById('leads-filters');
+let leadsAll = [];
+let filtro = 'todos';
 
 const fecha = ts => {
   const d = new Date(ts);
@@ -374,7 +403,7 @@ const leadRow = l => {
   const o = ORIGEN[l.source] || ORIGEN.cita;
   const mail = esc(l.email || '');
   return `
-  <div class="dash-lead">
+  <div class="dash-lead ${l.source === 'kit' ? 'dash-lead--kit' : ''}">
     <div class="when">
       ${esc(fecha(l.ts))}
       <span class="tag ${o.cls}">${o.label}</span>
@@ -417,13 +446,45 @@ async function loadLeads(key, { silencioso = false } = {}) {
   sessionStorage.setItem(LEADS_STORE, key);
   lockForm.hidden = true;
   leadsBox.hidden = false;
-  leadsBox.innerHTML = (d.items && d.items.length)
-    ? d.items.map(leadRow).join('')
-    : '<div class="dash-leads__empty">Todavía no hay leads. Aparecerán aquí en cuanto alguien pida cita o deje su correo para entrar al kit.</div>';
+  leadsAll = d.items || [];
   leadsCount.textContent = d.total ? `· ${fmt(d.total)}` : '';
+  pintarLeads();
   setSrc('src-leads', { status: 'live', note: 'upstash · en vivo' });
   return true;
 }
+
+/* Filtro por origen: los contadores salen de lo que hay cargado, así que
+   dicen la verdad aunque la lista venga recortada por ?limit. */
+const VACIO = {
+  todos: 'Todavía no hay leads. Aparecerán aquí en cuanto alguien pida cita o deje su correo para entrar al kit.',
+  kit: 'Nadie ha pedido el kit todavía.',
+  cita: 'Ninguna solicitud de cita todavía.',
+};
+
+function pintarLeads() {
+  const esKit = l => l.source === 'kit';
+  const cuenta = { todos: leadsAll.length, kit: leadsAll.filter(esKit).length };
+  cuenta.cita = cuenta.todos - cuenta.kit;
+
+  filtros.hidden = !leadsAll.length;
+  filtros.querySelectorAll('.dash-filter').forEach(b => {
+    const f = b.dataset.filter;
+    b.classList.toggle('is-on', f === filtro);
+    b.querySelector('b').textContent = cuenta[f];
+  });
+
+  const lista = filtro === 'todos' ? leadsAll : leadsAll.filter(l => esKit(l) === (filtro === 'kit'));
+  leadsBox.innerHTML = lista.length
+    ? lista.map(leadRow).join('')
+    : `<div class="dash-leads__empty">${VACIO[filtro]}</div>`;
+}
+
+filtros.addEventListener('click', e => {
+  const b = e.target.closest('.dash-filter');
+  if (!b) return;
+  filtro = b.dataset.filter;
+  pintarLeads();
+});
 
 lockForm.addEventListener('submit', async e => {
   e.preventDefault();
