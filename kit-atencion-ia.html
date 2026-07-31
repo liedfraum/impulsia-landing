@@ -14,6 +14,10 @@
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+
+  <!-- El acceso se comprueba en el Edge (middleware.js) con la cookie
+       kit_access que firma /api/lead. Si esta página se ve, es que el
+       correo está guardado: aquí no hace falta comprobar nada. -->
 </head>
 <body>
 
@@ -39,14 +43,18 @@
   <header class="imp-kit-hero">
     <div class="imp-kit-hero__halo"></div>
     <div class="container imp-kit-hero__inner">
-      <div class="imp-kit-badge">✓ Listo · revisa tu email para confirmar</div>
+      <div class="imp-kit-badge">✓ Acceso abierto · cópialo o descárgalo</div>
       <span class="imp-eyebrow-line">Kit Atención IA</span>
       <h1>Tu primer asistente de<br/>atención al cliente,<br/><span class="accent">en 15 minutos.</span></h1>
       <p class="imp-kit-hero__lead">
         Tres piezas, en orden. La <strong>skill</strong> que define cómo responde tu asistente,
         el <strong>prompt</strong> para generar tus FAQ en un minuto y la <strong>guía</strong> para
-        ponerlo en marcha hoy. Copia, pega y listo.
+        ponerlo en marcha hoy. Todo aquí: copia cada pieza con un clic o descarga el kit entero.
       </p>
+      <div class="imp-kit-hero__actions">
+        <button class="imp-btn imp-btn--primary imp-btn--md" type="button" id="kit-download">Descargar el kit (.md) ↓</button>
+        <span class="imp-kit-hero__hint">También puedes copiar cada bloque por separado.</span>
+      </div>
       <nav class="imp-kit-toc" aria-label="Contenido del kit">
         <a href="#skill">1 · La skill</a>
         <a href="#prompt">2 · El prompt</a>

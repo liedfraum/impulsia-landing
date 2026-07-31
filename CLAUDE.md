@@ -46,9 +46,22 @@ If nothing matches, help directly, then note what you did.
     estado local. Vercel account `liedfraum-7389`, project `impulsia-landing`.
   - Lead form (modal cita): conectado a `/api/lead` → Upstash. Anti-spam
     5 envíos/min por IP. El visitante no recibe nada; el lead es interno.
+  - `/api/lead` acepta `source`: `cita` (nombre obligatorio) o `kit`
+    (solo email). El origen se guarda en el lead y suma su contador
+    diario: `evt:lead_submit` / `evt:kit_submit`.
   - OPEN TODOs: (1) Hero metrics + Casos numbers are design placeholders —
     swap for real. (2) Aviso a Frank cuando entra un lead (WhatsApp/email) —
     hoy hay que mirar el panel.
+- **Kit Atención IA** (lead magnet) — `kit-atencion-ia.html`, entrega EN LA WEB:
+  nada por email. El visitante deja el correo en `#kit` de la home → `/api/lead`
+  con `source: kit` → cookie firmada → página del kit, donde copia cada bloque
+  o descarga el `.md` (se arma en el navegador desde el propio HTML).
+  - Candado real: `middleware.js` (Edge, matcher `/kit-atencion-ia[.html]`)
+    valida la cookie `kit_access` = `exp.HMAC-SHA256(exp)`, HttpOnly · Secure ·
+    30 días, firmada por `/api/lead` SOLO tras guardar el lead. Env `KIT_SECRET`
+    (production; acepta `DASHBOARD_SECRET` como fallback). Sin secreto el
+    middleware DEJA PASAR a propósito — un secreto olvidado no debe matar el
+    embudo en silencio; avisa por `console.warn`.
 - **Dashboard de métricas** — live: https://impulsia-landing.vercel.app/dashboard
   - Gate server-side: Edge Middleware + cookie HMAC (`dash_session`).
     Login en `/login`; envs `DASHBOARD_PASSWORD_HASH` + `DASHBOARD_SECRET`.
@@ -58,7 +71,8 @@ If nothing matches, help directly, then note what you did.
   - Sección **Leads**: `/api/leads` lista `leads:list` de Upstash. El panel es
     público, así que ESE endpoint exige la clave de `LEADS_KEY` en la cabecera
     `x-leads-key` (sin la env var devuelve 503, nunca filtra). La clave vive en
-    sessionStorage del navegador.
+    sessionStorage del navegador. Cada lead lleva pill de origen: **KIT GRATIS**
+    (naranja) o **AGENDAR CITA**; los del kit no tienen nombre, solo email.
   - PENDING (Frank, en su cuenta): activar Web Analytics en el proyecto,
     crear token → `vercel env add VERCEL_TOKEN production --value ...`,
     crear Upstash Redis (marketplace) conectada al proyecto. Cada cambio

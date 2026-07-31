@@ -194,9 +194,9 @@
   <section class="imp-section imp-section--dark imp-lead" id="kit">
     <div class="container imp-lead__inner">
       <div class="imp-lead__copy">
-        <span class="imp-eyebrow-line">Gratis · descarga inmediata</span>
+        <span class="imp-eyebrow-line">Gratis · acceso inmediato</span>
         <h2>Kit Atención IA:<br/><span class="accent">tu primer asistente</span><br/>de soporte en 15 min.</h2>
-        <p>Deja de responder lo mismo una y otra vez. Te enviamos las tres piezas para montar un asistente de atención al cliente con IA hoy mismo, sin código:</p>
+        <p>Deja de responder lo mismo una y otra vez. Te damos acceso a las tres piezas para montar un asistente de atención al cliente con IA hoy mismo, sin código:</p>
         <ul class="imp-lead__list">
           <li><strong>La skill</strong> — define cómo responde y cuándo escala a una persona.</li>
           <li><strong>El prompt</strong> — genera tus 20 FAQ en un minuto.</li>
@@ -205,16 +205,14 @@
         <p class="imp-lead__who">Para freelancers y pymes que pierden horas en preguntas repetidas y quieren empezar con IA sin liarse.</p>
       </div>
       <div class="imp-lead__form-wrap">
-        <h3>Recíbelo en tu email</h3>
-        <p>Te llega al instante y abrimos la página del kit en cuanto te suscribes.</p>
-        <form class="imp-lead__form" id="kit-form"
-              action="https://app.kit.com/forms/9596557/subscriptions"
-              method="POST" target="_blank">
+        <h3>Déjanos tu correo y entra</h3>
+        <p>Te abrimos el kit al momento, en esta misma web. Lo copias pieza a pieza o te lo descargas entero.</p>
+        <form class="imp-lead__form" id="kit-form" method="POST" action="/api/lead" novalidate>
           <label class="imp-sr-only" for="kit-email">Email</label>
-          <input id="kit-email" name="email_address" type="email" inputmode="email"
+          <input id="kit-email" name="email" type="email" inputmode="email"
                  autocomplete="email" placeholder="tu@empresa.com" required />
-          <button class="imp-btn imp-btn--primary imp-btn--lg" type="submit" id="kit-submit">Enviarme el kit →</button>
-          <p class="imp-lead__fineprint">Sin spam. Solo el kit y, de vez en cuando, ideas para automatizar tu negocio.</p>
+          <button class="imp-btn imp-btn--primary imp-btn--lg" type="submit" id="kit-submit">Acceder al kit →</button>
+          <p class="imp-lead__fineprint">Sin spam ni descargas por email. Guardamos tu correo solo para saber quién usa el kit.</p>
           <p class="imp-lead__error" id="kit-error" hidden>Revisa tu email e inténtalo de nuevo.</p>
         </form>
       </div>

@@ -248,6 +248,8 @@ img { max-width:100%; display:block; }
 .imp-kit-hero h1 { font-size:60px; font-weight:900; line-height:1.0; letter-spacing:-0.03em; color:#fff; margin:16px 0 24px; }
 .imp-kit-hero__lead { font-size:19px; line-height:1.6; color:var(--imp-ink-300); max-width:660px; }
 .imp-kit-hero__lead strong { color:#fff; }
+.imp-kit-hero__actions { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-top:32px; }
+.imp-kit-hero__hint { font-size:13px; color:var(--imp-ink-400); }
 .imp-kit-toc { display:flex; flex-wrap:wrap; gap:10px; margin-top:32px; }
 .imp-kit-toc a { font-size:14px; font-weight:700; color:#fff; background:var(--imp-ink-800); border:1px solid var(--imp-ink-700);
   padding:10px 18px; border-radius:var(--radius-pill); transition:border-color var(--duration-fast), color var(--duration-fast); }

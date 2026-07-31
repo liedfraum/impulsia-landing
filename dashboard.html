@@ -107,9 +107,16 @@
     .dash-lead:first-child { border-top:1px solid var(--line); }
     .dash-lead .when { font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em;
       text-transform:uppercase; color:var(--fg-3); padding-top:3px; }
+    .dash-lead .tag { display:inline-block; margin-top:9px; font-family:var(--font-mono);
+      font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;
+      padding:3px 9px; border-radius:var(--radius-pill);
+      border:1px solid var(--imp-ink-600); color:var(--imp-ink-300); }
+    .dash-lead .tag--kit { border-color:rgba(255,85,0,0.45); color:var(--accent);
+      background:rgba(255,85,0,0.10); }
     .dash-lead .nm { font-size:15px; font-weight:700; color:#fff; }
     .dash-lead .mail { display:inline-block; margin-top:5px; font-size:13px;
       color:var(--imp-ink-300); text-decoration:none; word-break:break-all; }
+    .dash-lead .mail--solo { margin-top:0; font-size:15px; font-weight:700; color:#fff; }
     .dash-lead .mail:hover { color:var(--accent); }
     .dash-lead .what { font-size:14px; line-height:1.55; color:var(--imp-ink-200); }
     .dash-lead .what.empty { color:var(--imp-ink-500); font-style:italic; }
@@ -356,15 +363,29 @@ const fecha = ts => {
     : d.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
 
-const leadRow = l => `
+/* Origen del lead: de dónde salió ese correo. "kit" = lo dejó para
+   entrar al Kit Atención IA; "cita" = formulario de Agendar cita. */
+const ORIGEN = {
+  kit:  { label: 'Kit gratis',   cls: 'tag--kit',  vacio: 'Descargó el Kit Atención IA gratis' },
+  cita: { label: 'Agendar cita', cls: 'tag--cita', vacio: 'Sin mensaje' },
+};
+
+const leadRow = l => {
+  const o = ORIGEN[l.source] || ORIGEN.cita;
+  const mail = esc(l.email || '');
+  return `
   <div class="dash-lead">
-    <div class="when">${esc(fecha(l.ts))}</div>
-    <div>
-      <div class="nm">${esc(l.name || '—')}</div>
-      <a class="mail" href="mailto:${esc(l.email || '')}">${esc(l.email || '—')}</a>
+    <div class="when">
+      ${esc(fecha(l.ts))}
+      <span class="tag ${o.cls}">${o.label}</span>
     </div>
-    <div class="what ${l.message ? '' : 'empty'}">${esc(l.message || 'Sin mensaje')}</div>
+    <div>
+      ${l.name ? `<div class="nm">${esc(l.name)}</div>` : ''}
+      <a class="mail${l.name ? '' : ' mail--solo'}" href="mailto:${mail}">${mail || '—'}</a>
+    </div>
+    <div class="what ${l.message ? '' : 'empty'}">${esc(l.message || o.vacio)}</div>
   </div>`;
+};
 
 const lockError = t => { lockMsg.textContent = t; lockMsg.hidden = false; };
 
@@ -398,7 +419,7 @@ async function loadLeads(key, { silencioso = false } = {}) {
   leadsBox.hidden = false;
   leadsBox.innerHTML = (d.items && d.items.length)
     ? d.items.map(leadRow).join('')
-    : '<div class="dash-leads__empty">Todavía no hay leads. Cuando alguien envíe el formulario de «Agendar cita», aparecerá aquí.</div>';
+    : '<div class="dash-leads__empty">Todavía no hay leads. Aparecerán aquí en cuanto alguien pida cita o deje su correo para entrar al kit.</div>';
   leadsCount.textContent = d.total ? `· ${fmt(d.total)}` : '';
   setSrc('src-leads', { status: 'live', note: 'upstash · en vivo' });
   return true;

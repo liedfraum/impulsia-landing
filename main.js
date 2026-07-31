@@ -82,6 +82,7 @@ function track(name) {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
+            source: 'cita',
             name: data.get('name'),
             email: data.get('email'),
             message: data.get('message'),
@@ -102,27 +103,51 @@ function track(name) {
   }
 })();
 
-/* ---- Lead magnet: fire-and-redirect (Kit) ---- */
+/* ---- Lead magnet: correo → acceso al kit ----
+   No enviamos nada por email: guardamos el lead en /api/lead
+   (source: kit, sale etiquetado en el panel) y abrimos la página
+   del kit, donde se copia o se descarga. El acceso lo abre la
+   cookie firmada que devuelve ese POST — el candado real vive en
+   middleware.js, no aquí. Si el guardado falla no redirigimos. */
 (function kitLeadMagnet() {
   const form = document.getElementById('kit-form');
   if (!form) return;
   const btn = document.getElementById('kit-submit');
   const err = document.getElementById('kit-error');
-  const ASSET = 'kit-atencion-ia.html';
+  const input = form.querySelector('input[type="email"]');
+  const ASSET = '/kit-atencion-ia';
+  const ERRORES = {
+    email_invalid: 'Revisa el email e inténtalo de nuevo.',
+    too_many: 'Demasiados envíos seguidos. Espera un minuto.',
+  };
 
-  form.addEventListener('submit', e => {
-    const email = form.querySelector('input[type="email"]');
-    if (!email || !email.value) return; // deja que la validación nativa actúe
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    form.removeAttribute('target'); // JS toma el control
-    track('kit_submit');
     if (err) err.hidden = true;
-    if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
-    const go = () => { window.location.href = ASSET; };
-    // no-cors: respuesta opaca, pero la suscripción + email de confirmación
-    // se disparan del lado de Kit. Redirigimos pase lo que pase.
-    fetch(form.action, { method: 'POST', mode: 'no-cors', body: new FormData(form) })
-      .then(go).catch(go);
+    if (!input || !input.value.trim()) {
+      if (err) { err.textContent = 'Escribe tu email para entrar.'; err.hidden = false; }
+      if (input) input.focus();
+      return;
+    }
+
+    const original = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Abriendo…'; }
+    try {
+      const r = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'same-origin', // la respuesta trae la cookie de acceso
+        body: JSON.stringify({ email: input.value.trim(), source: 'kit' }),
+      });
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(ERRORES[j.error] || 'No hemos podido abrirlo. Inténtalo en un momento.');
+      }
+      window.location.href = ASSET;
+    } catch (e2) {
+      if (err) { err.textContent = e2.message; err.hidden = false; }
+      if (btn) { btn.disabled = false; btn.textContent = original; }
+    }
   });
 })();
 
@@ -148,6 +173,55 @@ function track(name) {
         sel.addRange(range);
       }
     });
+  });
+})();
+
+/* ---- Descargar el kit (.md armado desde la propia página) ----
+   Sin archivo suelto que mantener: si cambia el contenido de la
+   página, cambia la descarga. */
+(function kitDownload() {
+  const btn = document.getElementById('kit-download');
+  if (!btn) return;
+  const texto = sel => { const el = document.querySelector(sel); return el ? el.innerText.trim() : ''; };
+
+  const construir = () => {
+    const pasos = Array.from(document.querySelectorAll('.imp-kit-steps > li')).map((li, i) => {
+      const h = li.querySelector('h4');
+      const p = li.querySelector('p');
+      return `${i + 1}. **${h ? h.innerText.trim() : ''}** — ${p ? p.innerText.trim() : ''}`;
+    }).join('\n');
+
+    return [
+      '# Kit Atención IA — ImpulsIA',
+      'Tu primer asistente de atención al cliente, en 15 minutos.',
+      '',
+      '## 1. La skill',
+      'Pégala como instrucción del sistema en tu herramienta de IA.',
+      '', '```', texto('#skill-src'), '```', '',
+      '## 2. El prompt',
+      'Rellena los corchetes y mándalo a tu IA para generar tu base de FAQ.',
+      '', '```', texto('#prompt-src'), '```', '',
+      '## 3. La guía',
+      '', pasos, '',
+      '---',
+      '¿Quieres que lo dejemos funcionando por ti? Agenda una cita:',
+      'https://impulsia-landing.vercel.app/#contacto',
+      '',
+    ].join('\n');
+  };
+
+  btn.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([construir()], { type: 'text/markdown;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kit-atencion-ia-impulsia.md';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const prev = btn.textContent;
+    btn.textContent = '¡Descargado!';
+    setTimeout(() => { btn.textContent = prev; }, 2000);
   });
 })();
 
