@@ -47,12 +47,20 @@ function track(name) {
   const ok = document.getElementById('demoOk');
   if (!overlay) return;
 
-  const open = () => { overlay.hidden = false; document.body.style.overflow = 'hidden'; };
+  /* Si el botón dice de qué servicio viene (data-service), lo dejamos
+     escrito en el mensaje: el lead llega al panel ya etiquetado y la
+     persona solo tiene que completar la frase. */
+  const open = servicio => {
+    const msg = form && form.querySelector('#f-msg');
+    if (msg && servicio) msg.value = `Me interesa: ${servicio}. `;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  };
   const close = () => { overlay.hidden = true; document.body.style.overflow = ''; if (ok) ok.hidden = true; if (form) form.reset(); };
 
   document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
     track('cta_click');
-    open();
+    open(b.getAttribute('data-service'));
   }));
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
@@ -101,6 +109,36 @@ function track(name) {
       }
     });
   }
+})();
+
+/* ---- Servicios: detalle desplegable ----
+   La tarjeta entera es clicable porque entera se comporta como clicable
+   (se eleva al pasar por encima). El botón sigue siendo el control real
+   para teclado y lectores de pantalla; el clic en la tarjeta solo lo
+   dispara. Dentro del detalle no togglea: ahí vive "Agendar cita". */
+(function servicios() {
+  const grid = document.querySelector('.imp-services');
+
+  document.querySelectorAll('.imp-service').forEach(card => {
+    const btn = card.querySelector('.imp-service__cta');
+    const panel = btn && document.getElementById(btn.getAttribute('aria-controls'));
+    if (!btn || !panel) return;
+
+    const label = btn.querySelector('.imp-service__cta-label');
+    const toggle = () => {
+      const abierto = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!abierto));
+      panel.hidden = abierto;
+      if (label) label.textContent = abierto ? 'Conocer más' : 'Cerrar';
+      if (grid) grid.classList.toggle('imp-services--abierto', !!grid.querySelector('.imp-service__detail:not([hidden])'));
+    };
+
+    btn.addEventListener('click', toggle);
+    card.addEventListener('click', e => {
+      if (e.target.closest('.imp-service__cta, .imp-service__detail')) return;
+      toggle();
+    });
+  });
 })();
 
 /* ---- Lead magnet: correo → acceso al kit ----

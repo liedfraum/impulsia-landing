@@ -147,7 +147,31 @@ img { max-width:100%; display:block; }
 .imp-service p { font-size:15px; line-height:1.6; color:var(--fg-2); margin:0; flex:1; }
 .imp-service__tags { display:flex; gap:6px; flex-wrap:wrap; }
 .imp-service__tags span { font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; background:var(--imp-ink-50); color:var(--fg-2); }
-.imp-service__cta { font-size:14px; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:4px; }
+.imp-service__cta { font-size:14px; font-weight:700; color:var(--accent); display:flex; align-items:center; gap:4px;
+  background:none; border:0; font-family:inherit; cursor:pointer; align-self:flex-start;
+  padding:6px 8px; margin:-6px -8px; border-radius:8px;
+  transition:gap var(--duration-base) var(--ease-out); }
+.imp-service__cta:hover { gap:8px; }
+.imp-service__cta:focus-visible { outline:none; box-shadow:0 0 0 4px rgba(255,85,0,0.32); }
+.imp-service__cta-arrow { display:inline-block; transition:transform var(--duration-base) var(--ease-out); }
+.imp-service__cta[aria-expanded="true"] .imp-service__cta-arrow { transform:rotate(-90deg); }
+/* Con una tarjeta abierta, las demás dejarían un hueco enorme al estirarse
+   para igualar la altura de la fila. En reposo sí se igualan: se ve más limpio. */
+.imp-services--abierto .imp-service { align-self:start; }
+
+/* Detalle desplegable: lo que antes prometía el "Conocer más" y no entregaba. */
+.imp-service__detail { display:flex; flex-direction:column; gap:20px;
+  border-top:1px solid var(--imp-ink-100); padding-top:20px; animation:impDetailIn 180ms var(--ease-out); }
+.imp-service__detail[hidden] { display:none; }
+.imp-service__detail dl { margin:0; display:flex; flex-direction:column; gap:12px; }
+.imp-service__detail dt { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--fg-3); }
+.imp-service__detail dd { margin:2px 0 0; font-size:14px; line-height:1.6; color:var(--fg-2); }
+.imp-service__detail .imp-btn { align-self:flex-start; }
+@keyframes impDetailIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) {
+  .imp-service__detail { animation:none; }
+  .imp-service__cta, .imp-service__cta-arrow { transition:none; }
+}
 
 /* ============================================================ PROCESS */
 .imp-process { display:grid; grid-template-columns:repeat(4,1fr); gap:28px; position:relative; }
