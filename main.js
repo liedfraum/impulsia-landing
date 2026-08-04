@@ -266,7 +266,12 @@ function track(name) {
 /* ---- Nav scroll-spy ---- */
 (function scrollSpy() {
   const links = Array.from(document.querySelectorAll('.imp-nav__links a'));
-  const map = links.map(a => ({ a, sec: document.querySelector(a.getAttribute('href')) })).filter(x => x.sec);
+  /* Solo los anclas de esta página. En el kit los enlaces apuntan a
+     index.html y querySelector('index.html') lanza SyntaxError. */
+  const map = links.map(a => {
+    const href = a.getAttribute('href') || '';
+    return { a, sec: href.startsWith('#') ? document.querySelector(href) : null };
+  }).filter(x => x.sec);
   if (!map.length) return;
   const onScroll = () => {
     const y = window.scrollY + 120;

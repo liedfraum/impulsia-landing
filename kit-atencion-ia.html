@@ -34,7 +34,7 @@
       </ul>
       <div class="imp-nav__right">
         <span class="imp-lang">ES · EN</span>
-        <a class="imp-btn imp-btn--primary imp-btn--md" href="index.html#contacto">Agendar cita</a>
+        <button class="imp-btn imp-btn--primary imp-btn--md" data-demo data-service="Kit Atención IA">Agendar cita</button>
       </div>
     </div>
   </nav>
@@ -162,8 +162,8 @@ previas a la compra. Devuélvelo como lista lista para copiar.</code></pre>
       <!-- ===================== CTA ===================== -->
       <section class="imp-kit-cta">
         <h2>¿Quieres que lo dejemos<br/>funcionando <span class="accent">por ti?</span></h2>
-        <p>Este kit te lleva al primer asistente. Si quieres conectarlo a WhatsApp, tu CRM y tus datos reales —con escalado humano y métricas— lo montamos contigo.</p>
-        <a class="imp-btn imp-btn--primary imp-btn--lg" href="index.html#contacto">Agendar cita →</a>
+        <p>Este kit te lleva al primer asistente. Si quieres conectarlo a WhatsApp, tu CRM y tus datos reales — con escalado humano y métricas — lo montamos contigo.</p>
+        <button class="imp-btn imp-btn--primary imp-btn--lg" data-demo data-service="Montar el asistente del kit">Agendar cita →</button>
       </section>
 
     </div>
@@ -178,6 +178,38 @@ previas a la compra. Devuélvelo como lista lista para copiar.</code></pre>
       </div>
     </div>
   </footer>
+
+  <!-- ===================== MODAL DE CITA =====================
+       Mismo formulario que en la home, aquí mismo: quien acaba de leer
+       el kit no debería tener que volver a la portada y buscar dónde
+       escribir. Los ids son los que espera main.js. -->
+  <div class="imp-modal-overlay" id="demoModal" hidden>
+    <div class="imp-modal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+      <button class="imp-modal__close" data-close aria-label="Cerrar">×</button>
+      <h3 id="demoTitle">Agenda tu cita</h3>
+      <p>Cuéntanos en una línea qué quieres automatizar. Te respondemos en menos de 24 h.</p>
+      <form id="demoForm">
+        <div>
+          <label for="f-name">Nombre</label>
+          <input id="f-name" name="name" type="text" placeholder="Tu nombre" required />
+        </div>
+        <div style="margin-top:12px">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" placeholder="tu@empresa.com" required />
+        </div>
+        <div style="margin-top:12px">
+          <label for="f-msg">¿Qué quieres automatizar?</label>
+          <textarea id="f-msg" name="message" rows="3" placeholder="Ej: atención post-venta por WhatsApp"></textarea>
+        </div>
+        <div class="imp-modal__actions">
+          <button type="button" class="imp-btn imp-btn--ghost imp-btn--md" data-close>Cancelar</button>
+          <button type="submit" class="imp-btn imp-btn--primary imp-btn--md">Enviar →</button>
+        </div>
+        <p class="imp-modal__ok" id="demoOk" hidden>¡Gracias! Te contactamos pronto.</p>
+        <p class="imp-modal__err" id="demoError" hidden role="alert"></p>
+      </form>
+    </div>
+  </div>
 
   <script src="main.js"></script>
 </body>

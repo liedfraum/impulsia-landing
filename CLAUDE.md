@@ -26,7 +26,9 @@ If nothing matches, help directly, then note what you did.
 ## Rules
 - Single-piece flow: draft → review → ship → next. Never batch.
 - Read TASTE.md before drafting any copy.
-- Closed em-dashes only (word—word), never spaced.
+- Spaced em-dashes (word — word), never closed. Frank's call: se leen
+  mejor con aire. Aplica a la prosa; el "—" del dashboard es un valor
+  ("sin datos"), no una raya de texto.
 - Español neutro/global, NO voseo. Audience reaches beyond España, so:
   "por ti" not "por vos", "quieres" not "querés", "cuéntanos" not "contanos".
 - Preferred CTA wording: "Agendar cita" (not "Agendar demo").
