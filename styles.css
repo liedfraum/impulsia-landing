@@ -332,6 +332,11 @@ img { max-width:100%; display:block; }
 }
 @media (max-width:560px) {
   .container { padding:0 20px; }
+  /* "Automatizamos" no cabe a 48px en 375px: escala con el ancho */
+  .imp-hero__inner > * { min-width:0; }
+  .imp-hero h1 { font-size:clamp(32px, 10.5vw, 48px); }
+  .imp-hero__metas { gap:20px; }
+  .imp-hero__meta strong { white-space:nowrap; }
   .imp-process { grid-template-columns:1fr; }
   .imp-footer__top { grid-template-columns:1fr; }
 }
